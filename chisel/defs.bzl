@@ -120,15 +120,19 @@ def chisel_binary(
         name,
         srcs,
         deps = [],
+        plugins = [],
         scalacopts = [],
         deps_repo = "chisel_maven",
         **kwargs):
-    """Scala binary with default Chisel dependencies and plugin."""
+    """Scala binary with default Chisel dependencies and plugin.
+
+    `plugins` adds scalac compiler plugins after the Chisel plugin.
+    """
     scala_binary(
         name = name,
         srcs = srcs,
         deps = _default_chisel_deps(deps_repo) + deps,
-        plugins = _default_chisel_plugins(deps_repo),
+        plugins = _default_chisel_plugins(deps_repo) + plugins,
         scalacopts = CHISEL_SCALACOPTS + scalacopts,
         **kwargs
     )
@@ -137,15 +141,19 @@ def chisel_library(
         name,
         srcs,
         deps = [],
+        plugins = [],
         scalacopts = [],
         deps_repo = "chisel_maven",
         **kwargs):
-    """Scala library with default Chisel dependencies and plugin."""
+    """Scala library with default Chisel dependencies and plugin.
+
+    `plugins` adds scalac compiler plugins after the Chisel plugin.
+    """
     scala_library(
         name = name,
         srcs = srcs,
         deps = _default_chisel_deps(deps_repo) + deps,
-        plugins = _default_chisel_plugins(deps_repo),
+        plugins = _default_chisel_plugins(deps_repo) + plugins,
         scalacopts = CHISEL_SCALACOPTS + scalacopts,
         **kwargs
     )
@@ -154,12 +162,16 @@ def chisel_test(
         name,
         srcs,
         deps = [],
+        plugins = [],
         data = [],
         tags = [],
         scalacopts = [],
         deps_repo = "chisel_maven",
         **kwargs):
-    """Runs ScalaTest-based Chisel tests with Verilator runtime setup."""
+    """Runs ScalaTest-based Chisel tests with Verilator runtime setup.
+
+    `plugins` adds scalac compiler plugins after the Chisel plugin.
+    """
     all_data = _DEFAULT_VERILATOR_DATA + data
 
     scala_test(
@@ -167,7 +179,7 @@ def chisel_test(
         srcs = srcs,
         deps = _default_chisel_deps(deps_repo) + _default_test_deps(deps_repo) + deps,
         data = all_data,
-        plugins = _default_chisel_plugins(deps_repo),
+        plugins = _default_chisel_plugins(deps_repo) + plugins,
         scalacopts = CHISEL_SCALACOPTS + scalacopts,
         testonly = True,
         tags = ["manual"] + tags,

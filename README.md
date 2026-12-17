@@ -134,6 +134,16 @@ verilog_single_file_library(
 - `fetch_sources` (default: `True`)
 - `lock_file` (default: unset, recommended: `//:maven_install.json`)
 
+`chisel_binary`, `chisel_library` and `chisel_test` take `plugins`, extra scalac compiler plugins that run alongside the Chisel plugin (they are appended to it, not substituted):
+
+```starlark
+chisel_library(
+    name = "my_lib",
+    srcs = ["My.scala"],
+    plugins = ["//tools:my_scalac_plugin"],
+)
+```
+
 If you change `repo_name`, pass the same repo to macros via `deps_repo`:
 
 ```starlark
