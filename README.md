@@ -133,6 +133,25 @@ verilog_single_file_library(
 - `repositories` (default: Maven Central + Sonatype releases)
 - `fetch_sources` (default: `True`)
 - `lock_file` (default: unset, recommended: `//:maven_install.json`)
+- `firtool_sha256`, with `firtool_version` or `firtool_url` (default: unset): pin firtool by hash instead of asking `firtool-resolver`, see below
+
+### Pinning firtool
+
+By default `@chisel_firtool` is the firtool Chisel's build metadata names, fetched by `firtool-resolver`. To pin a firtool by its sha256 instead, so it comes through Bazel's downloader and repository cache like any other dependency, set `firtool_sha256` and one of:
+
+- `firtool_version`: the `org.chipsalliance:llvm-firtool` jar of that version from `repositories`; `firtool_sha256` is the jar's. The jar holds Linux x86-64, macOS and Windows builds, and the host's is used.
+- `firtool_url`: a firtool binary, or an archive with `bin/firtool` at its root or one directory down, such as a CIRCT release's `firrtl-bin-<platform>.tar.gz`; `firtool_sha256` is the file's. One URL is one platform's build.
+
+```starlark
+chisel.toolchain(
+    chisel_version = "7.2.0",
+    firtool_resolver_version = "2.0.1",
+    firtool_version = "1.133.0",
+    firtool_sha256 = "c53a22fcdeaadac6d7de684b8e544a8f391c6a8c687dedfe37cc73b10a9e3f73",
+)
+```
+
+A pinned firtool is not checked against the version Chisel asks for; pick one that works with your Chisel release.
 
 If you change `repo_name`, pass the same repo to macros via `deps_repo`:
 

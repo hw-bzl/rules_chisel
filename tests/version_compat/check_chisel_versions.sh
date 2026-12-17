@@ -25,12 +25,15 @@ SCALA_VERSION="2.13.17"
 # mode is optional and supports:
 #   - normal (default): use_extension(..., dev_dependency = False)
 #   - dev: use_extension(..., dev_dependency = True)
+#   - pinned: firtool pinned by firtool_version + firtool_sha256 instead of
+#     the one firtool-resolver picks
 if [[ $# -gt 0 ]]; then
   CASES=("$@")
 else
   CASES=(
     "7.2.0:2.0.1:normal"
     "7.2.0:2.0.1:dev"
+    "7.2.0:2.0.1:pinned"
     "7.8.0:2.0.1"
   )
 fi
@@ -54,6 +57,13 @@ run_case() {
   local extension_dev_flag=""
   if [[ "${mode}" == "dev" ]]; then
     extension_dev_flag=", dev_dependency = True"
+  fi
+  local firtool_pin=""
+  if [[ "${mode}" == "pinned" ]]; then
+    # llvm-firtool 1.133.0 is the firtool Chisel 7.2.0 asks for.
+    firtool_pin='
+    firtool_version = "1.133.0",
+    firtool_sha256 = "c53a22fcdeaadac6d7de684b8e544a8f391c6a8c687dedfe37cc73b10a9e3f73",'
   fi
   local case_name="chisel_${chisel_version//./_}_${mode}"
   local ws="${TMP_ROOT}/${case_name}"
@@ -81,7 +91,7 @@ chisel = use_extension("@rules_chisel//chisel:extensions.bzl", "chisel"${extensi
 chisel.toolchain(
     chisel_version = "${chisel_version}",
     scala_version = "${SCALA_VERSION}",
-    firtool_resolver_version = "${firtool_version}",
+    firtool_resolver_version = "${firtool_version}",${firtool_pin}
 )
 use_repo(chisel, "chisel_firtool", "chisel_maven")
 MODULE
