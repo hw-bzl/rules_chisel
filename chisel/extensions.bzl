@@ -22,6 +22,9 @@ _DEFAULT_SETTINGS = struct(
     repositories = _DEFAULT_REPOSITORIES,
     fetch_sources = True,
     lock_file = None,
+    firtool_version = "",
+    firtool_url = "",
+    firtool_sha256 = "",
 )
 
 def _scala_short(scala_version):
@@ -177,6 +180,9 @@ def _chisel_extension_impl(module_ctx):
         name = _FIRTOOL_REPO_NAME,
         chisel_version = settings.chisel_version,
         firtool_resolver_version = settings.firtool_resolver_version,
+        firtool_sha256 = settings.firtool_sha256,
+        firtool_url = settings.firtool_url,
+        firtool_version = settings.firtool_version,
         repositories = settings.repositories,
         scala_version = settings.scala_version,
     )
@@ -199,6 +205,23 @@ toolchain = tag_class(
         "chisel_version": attr.string(default = _DEFAULT_SETTINGS.chisel_version),
         "fetch_sources": attr.bool(default = _DEFAULT_SETTINGS.fetch_sources),
         "firtool_resolver_version": attr.string(default = _DEFAULT_SETTINGS.firtool_resolver_version),
+        "firtool_sha256": attr.string(
+            default = _DEFAULT_SETTINGS.firtool_sha256,
+            doc = "Pins firtool by this sha256: of the llvm-firtool jar of " +
+                  "firtool_version, or of the file at firtool_url. Set, it " +
+                  "replaces the firtool-resolver lookup.",
+        ),
+        "firtool_url": attr.string(
+            default = _DEFAULT_SETTINGS.firtool_url,
+            doc = "A firtool binary, or an archive with bin/firtool at its " +
+                  "root or one directory down, such as a CIRCT release's " +
+                  "firrtl-bin-<platform>.tar.gz. Needs firtool_sha256.",
+        ),
+        "firtool_version": attr.string(
+            default = _DEFAULT_SETTINGS.firtool_version,
+            doc = "The org.chipsalliance:llvm-firtool version to fetch from " +
+                  "repositories, for the host platform. Needs firtool_sha256.",
+        ),
         "lock_file": attr.label(default = _DEFAULT_SETTINGS.lock_file),
         "repo_name": attr.string(default = _DEFAULT_SETTINGS.repo_name),
         "repositories": attr.string_list(default = _DEFAULT_SETTINGS.repositories),
