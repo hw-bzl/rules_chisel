@@ -1,0 +1,4 @@
+<plugin>
+  <name>marker</name>
+  <classname>plugins.MarkerPlugin</classname>
+</plugin>

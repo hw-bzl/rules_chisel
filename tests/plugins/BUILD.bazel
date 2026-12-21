@@ -1,0 +1,43 @@
+load("@rules_scala//scala:scala.bzl", "scala_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//chisel:defs.bzl", "chisel_binary", "chisel_library", "chisel_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# A scalac plugin that rewrites the identifier `pluginMarker` into a string
+# literal. Sources that use `pluginMarker` compile only when the plugin runs.
+scala_library(
+    name = "marker_plugin",
+    srcs = ["MarkerPlugin.scala"],
+    resource_strip_prefix = package_name(),
+    resources = ["scalac-plugin.xml"],
+    deps = ["@rules_scala//scala/private/toolchain_deps:scala_compile_classpath"],
+)
+
+chisel_library(
+    name = "marker_lib",
+    srcs = ["MarkerLib.scala"],
+    plugins = [":marker_plugin"],
+)
+
+chisel_binary(
+    name = "marker_main",
+    srcs = ["MarkerMain.scala"],
+    main_class = "plugins.MarkerMain",
+    plugins = [":marker_plugin"],
+    deps = [":marker_lib"],
+)
+
+sh_test(
+    name = "plugins_test",
+    srcs = ["plugins_test.sh"],
+    args = ["$(rootpath :marker_main)"],
+    data = [":marker_main"],
+)
+
+chisel_test(
+    name = "marker_chisel_test",
+    srcs = ["MarkerTest.scala"],
+    plugins = [":marker_plugin"],
+    deps = [":marker_lib"],
+)
